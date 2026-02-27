@@ -1,0 +1,47 @@
+<?php
+
+namespace App\Providers;
+
+use App\Service\RegionQueryService;
+use App\Actions\ValidateCartStock;
+use App\Contract\CartServiceInterface;
+use App\Models\User;
+use App\Service\SessionCartService;
+use App\Service\ShippingMethodService;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Number;
+use Illuminate\Support\ServiceProvider;
+use League\Config\Exception\ValidationException;
+
+class AppServiceProvider extends ServiceProvider
+{
+    /**
+     * Register any application services.
+     */
+    public function register(): void
+    {
+        $this->app->bind(CartServiceInterface::class, SessionCartService::class);
+        $this->app->bind(RegionQueryService::class, RegionQueryService::class);
+        $this->app->bind(ShippingMethodService::class, ShippingMethodService::class);
+    }
+
+    /**
+     * Bootstrap any application services.
+     */
+    public function boot(): void
+    {
+        Model::unguard();
+        Number::useCurrency('IDR');
+
+        Gate::define('is_stock_available', function (User $user = null) {
+            try {
+                ValidateCartStock::run();
+                return true;
+            } catch (ValidationException $e) {
+                session()->flash('error', $e->getMessage());
+                return false;
+            }
+        });
+    }
+}

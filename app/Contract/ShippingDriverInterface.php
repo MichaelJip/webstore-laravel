@@ -1,0 +1,16 @@
+<?php
+
+
+namespace App\Contract;
+
+use App\Data\CartData;
+use App\Data\RegionData;
+use App\Data\ShippingData;
+use App\Data\ShippingServiceData;
+use Spatie\LaravelData\DataCollection;
+
+interface ShippingDriverInterface
+{
+    public function getServices(): DataCollection;
+    public function getRate(RegionData $origin, RegionData $destination, CartData $cart, ShippingServiceData $shipping_service): ?ShippingData;
+}
